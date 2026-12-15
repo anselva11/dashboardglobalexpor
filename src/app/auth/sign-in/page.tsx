@@ -33,10 +33,17 @@ function SignInForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password, rememberMe }),
       });
-      const json = await res.json();
+      const raw = await res.text();
+      let json: { error?: string } = {};
+      try {
+        json = raw ? JSON.parse(raw) : {};
+      } catch {
+        setError(`Server returned invalid response (HTTP ${res.status}). Check Vercel environment variables & function logs.`);
+        return;
+      }
 
       if (!res.ok) {
-        setError(json.error || "Sign in failed.");
+        setError(json.error || `Sign in failed (HTTP ${res.status}).`);
         return;
       }
 

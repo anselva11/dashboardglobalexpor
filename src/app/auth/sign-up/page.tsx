@@ -34,14 +34,21 @@ export default function SignUpPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const json = await res.json();
-
-      if (!res.ok) {
-        setError(json.error || "Registration failed.");
+      const raw = await res.text();
+      let json: { error?: string; message?: string } = {};
+      try {
+        json = raw ? JSON.parse(raw) : {};
+      } catch {
+        setError(`Server returned invalid response (HTTP ${res.status}). Check deployment configuration.`);
         return;
       }
 
-      setSuccessMessage(json.message);
+      if (!res.ok) {
+        setError(json.error || `Registration failed (HTTP ${res.status}).`);
+        return;
+      }
+
+      setSuccessMessage(json.message ?? "Registration submitted.");
     } catch {
       setError("Network error while submitting registration.");
     } finally {

@@ -15,11 +15,16 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!process.env.DATABASE_URL) {
+  if (
+    !process.env.DATABASE_URL &&
+    !process.env.PRISMA_DATABASE_URL &&
+    !process.env.POSTGRES_PRISMA_URL &&
+    !process.env.POSTGRES_URL
+  ) {
     return NextResponse.json(
       {
         error:
-          "PostgreSQL DATABASE_URL is not configured in .env yet. Add DATABASE_URL and DIRECT_URL, then run `npm run prisma:push` and `npm run prisma:seed`.",
+          "PostgreSQL DATABASE_URL is not configured in environment variables yet. Add DATABASE_URL, then run `npm run prisma:push` and `npm run prisma:seed`.",
       },
       { status: 503 }
     );

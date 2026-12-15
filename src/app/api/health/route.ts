@@ -6,7 +6,13 @@ export async function GET() {
   const supabaseConfigured = isSupabaseConfigured();
   let databaseConnected = false;
 
-  if (process.env.DATABASE_URL) {
+  const hasDbUrl = Boolean(
+    process.env.DATABASE_URL ||
+      process.env.PRISMA_DATABASE_URL ||
+      process.env.POSTGRES_PRISMA_URL ||
+      process.env.POSTGRES_URL
+  );
+  if (hasDbUrl) {
     try {
       await prisma.$queryRaw`SELECT 1`;
       databaseConnected = true;

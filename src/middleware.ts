@@ -33,6 +33,15 @@ export async function middleware(request: NextRequest) {
     if (pathname.startsWith("/auth") || pathname === "/" || pathname.startsWith("/api/health")) {
       return NextResponse.next();
     }
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        {
+          error:
+            "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY / NEXT_PUBLIC_SUPABASE_ANON_KEY) are not configured on this deployment.",
+        },
+        { status: 503 }
+      );
+    }
     return NextResponse.redirect(new URL("/auth/sign-in?setup=missing-env", request.url));
   }
 
