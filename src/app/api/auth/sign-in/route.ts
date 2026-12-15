@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { hasDatabaseUrl, prisma } from "@/lib/prisma";
 import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { signInSchema } from "@/lib/validators/auth";
 import {
@@ -17,12 +17,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (
-    !process.env.DATABASE_URL &&
-    !process.env.PRISMA_DATABASE_URL &&
-    !process.env.POSTGRES_PRISMA_URL &&
-    !process.env.POSTGRES_URL
-  ) {
+  if (!hasDatabaseUrl()) {
     return NextResponse.json(
       {
         error:
