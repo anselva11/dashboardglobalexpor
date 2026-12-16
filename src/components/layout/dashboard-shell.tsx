@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   BarChart3,
@@ -27,7 +27,6 @@ import {
   ShieldAlert,
   Settings,
   UserCircle,
-  LogOut,
   Menu,
   X,
   ChevronRight,
@@ -141,20 +140,7 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
-
-  async function handleSignOut() {
-    setSigningOut(true);
-    try {
-      await fetch("/api/auth/sign-out", { method: "POST" });
-      router.push("/auth/sign-in");
-      router.refresh();
-    } finally {
-      setSigningOut(false);
-    }
-  }
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#102B50] text-slate-100">
@@ -227,23 +213,14 @@ export function DashboardShell({
         })}
       </nav>
 
-      {/* Logged-in User Footer */}
+      {/* Workspace Role Footer */}
       <div className="border-t border-white/10 p-3">
-        <div className="mb-2 rounded-md bg-white/5 px-3 py-2">
+        <div className="rounded-md bg-white/5 px-3 py-2">
           <p className="truncate text-xs font-medium text-white">{employee.fullName}</p>
           <p className="truncate text-[10px] text-slate-300">
             {employee.roleNames.join(", ") || "Staff"}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          disabled={signingOut}
-          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          <span>{signingOut ? "Signing Out..." : "Sign Out"}</span>
-        </button>
       </div>
     </div>
   );

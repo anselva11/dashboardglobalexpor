@@ -7,6 +7,13 @@ import { recordAuditLog } from "@/lib/audit";
 export async function PATCH(request: Request) {
   try {
     const actor = await requireApiEmployee();
+    if (!actor.id) {
+      return NextResponse.json(
+        { error: "No active employee record exists in database yet." },
+        { status: 404 }
+      );
+    }
+
     const body = await request.json();
     const parsed = profileUpdateSchema.safeParse(body);
 
@@ -38,7 +45,6 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ user: updated });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to update profile.";
-    const status = message.startsWith("UNAUTHORIZED") ? 401 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

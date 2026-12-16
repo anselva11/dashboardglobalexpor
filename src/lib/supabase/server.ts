@@ -2,6 +2,10 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
+function getSupabaseUrl(): string | undefined {
+  return process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+}
+
 function getPublicSupabaseKey(): string | undefined {
   return (
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
@@ -14,15 +18,15 @@ function getSecretSupabaseKey(): string | undefined {
 }
 
 export function isSupabaseConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && getPublicSupabaseKey());
+  return Boolean(getSupabaseUrl() && getPublicSupabaseKey());
 }
 
 export function hasServiceRoleKey(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && getSecretSupabaseKey());
+  return Boolean(getSupabaseUrl() && getSecretSupabaseKey());
 }
 
 export async function createSupabaseServerClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = getSupabaseUrl();
   const anonKey = getPublicSupabaseKey();
 
   if (!url || !anonKey) {
@@ -56,7 +60,7 @@ export async function createSupabaseServerClient() {
  * and private storage signed URL generation. NEVER import in client files.
  */
 export function createSupabaseAdminClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = getSupabaseUrl();
   const serviceKey = getSecretSupabaseKey();
 
   if (!url || !serviceKey) {
