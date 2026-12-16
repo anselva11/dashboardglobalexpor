@@ -88,7 +88,13 @@ export interface DashboardMetrics {
 
 const CHART_COLORS = ["#102B50", "#2874C7", "#0F766E", "#475569", "#B45309"];
 
-export function ExecutiveDashboard({ metrics }: { metrics: DashboardMetrics }) {
+export function ExecutiveDashboard({
+  metrics,
+  dbWarning,
+}: {
+  metrics: DashboardMetrics;
+  dbWarning?: string | null;
+}) {
   const { businessOverview: biz, financialOverview: fin, defaultCurrency } = metrics;
 
   const businessCards = [
@@ -148,6 +154,16 @@ export function ExecutiveDashboard({ metrics }: { metrics: DashboardMetrics }) {
           </>
         }
       />
+
+      {dbWarning && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <div>
+            <p className="font-semibold">Database Connection Required</p>
+            <p className="mt-0.5 leading-relaxed">{dbWarning}</p>
+          </div>
+        </div>
+      )}
 
       {/* Business Overview KPIs */}
       <section>
